@@ -3,710 +3,807 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CF 狙击学堂 · 穿越火线狙击怎么玩</title>
-  <meta name="description" content="用动画演示穿越火线狙击枪的站位、开镜、急停、peek 与常用手法。" />
+  <title>TokenFlow · AI 使用中的 Token 流向</title>
+  <meta name="description" content="用可视化方式讲清：用户使用 AI 时，Token 如何从输入流向模型、再变成输出与计费。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0a0c0b;
-      --panel: rgba(16, 22, 18, 0.88);
-      --line: rgba(255, 140, 66, 0.28);
-      --orange: #ff8c42;
-      --amber: #f5c542;
-      --mint: #7dffa5;
-      --fog: #d7e0d9;
-      --muted: #8a9a8e;
-      --danger: #ff5a5a;
-      --max: 1100px;
+      --ink: #0b1412;
+      --fog: #d7ebe3;
+      --mint: #5eead4;
+      --jade: #34d399;
+      --amber: #fbbf24;
+      --coral: #fb7185;
+      --muted: #8fb3a8;
+      --panel: rgba(14, 28, 24, 0.72);
+      --line: rgba(94, 234, 212, 0.22);
+      --glow: rgba(52, 211, 153, 0.35);
+      --radius: 18px;
+      --max: 1080px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: "Noto Sans SC", sans-serif;
+      font-family: "Sora", sans-serif;
       color: var(--fog);
-      background: var(--bg);
+      background: var(--ink);
       line-height: 1.65;
       overflow-x: hidden;
     }
-    a { color: var(--amber); text-decoration: none; }
-    .wrap { width: min(100% - 2rem, var(--max)); margin-inline: auto; }
+
+    a { color: var(--mint); text-decoration: none; }
+    a:hover { text-decoration: underline; }
 
     .bg {
-      position: fixed; inset: 0; z-index: -2;
+      position: fixed;
+      inset: 0;
+      z-index: -2;
       background:
-        radial-gradient(900px 500px at 10% -5%, rgba(255, 140, 66, 0.16), transparent 55%),
-        radial-gradient(800px 500px at 90% 10%, rgba(125, 255, 165, 0.08), transparent 50%),
-        linear-gradient(180deg, #070908 0%, #0a0c0b 40%, #0c1210 100%);
-    }
-    .scan {
-      position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 3px,
-        rgba(125, 255, 165, 0.02) 3px,
-        rgba(125, 255, 165, 0.02) 4px
-      );
-      mask-image: linear-gradient(180deg, black, transparent 85%);
+        radial-gradient(1200px 700px at 12% -10%, rgba(52, 211, 153, 0.18), transparent 55%),
+        radial-gradient(900px 600px at 90% 8%, rgba(251, 191, 36, 0.12), transparent 50%),
+        radial-gradient(800px 700px at 70% 100%, rgba(251, 113, 133, 0.1), transparent 55%),
+        linear-gradient(180deg, #07110f 0%, #0b1412 45%, #0a1218 100%);
     }
 
-    /* Hero */
+    .grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(215, 235, 227, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(215, 235, 227, 0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+      pointer-events: none;
+    }
+
+    .wrap {
+      width: min(100% - 2.5rem, var(--max));
+      margin-inline: auto;
+    }
+
+    /* —— Hero —— */
     .hero {
       min-height: 100svh;
       display: grid;
       align-content: center;
-      padding: 4rem 0 3rem;
+      padding: 4.5rem 0 3rem;
       position: relative;
     }
+
     .brand {
-      font-family: "Orbitron", sans-serif;
-      font-size: clamp(2.4rem, 7vw, 4.6rem);
-      letter-spacing: 0.04em;
-      line-height: 1;
-      color: #fff7ef;
-      margin-bottom: 0.85rem;
-      animation: rise 0.8s ease both;
+      font-family: "Instrument Serif", serif;
+      font-size: clamp(3.4rem, 9vw, 6.4rem);
+      line-height: 0.92;
+      letter-spacing: -0.02em;
+      color: #f3fff9;
+      margin-bottom: 1.25rem;
+      animation: rise 900ms ease both;
     }
+
     .brand span {
       display: block;
-      margin-top: 0.35rem;
-      color: var(--orange);
-      font-size: 0.42em;
-      letter-spacing: 0.22em;
+      color: var(--mint);
+      font-style: italic;
     }
-    .lead {
+
+    .hero-lead {
       max-width: 34rem;
+      font-size: clamp(1.05rem, 2.2vw, 1.25rem);
       color: var(--muted);
-      font-size: clamp(1rem, 2vw, 1.15rem);
-      margin-bottom: 1.5rem;
-      animation: rise 0.8s ease 0.1s both;
+      margin-bottom: 1.75rem;
+      animation: rise 900ms ease 120ms both;
     }
+
     .cta-row {
-      display: flex; flex-wrap: wrap; gap: 0.75rem;
-      animation: rise 0.8s ease 0.2s both;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      animation: rise 900ms ease 220ms both;
     }
+
     .btn {
-      display: inline-flex; align-items: center; gap: 0.4rem;
-      border-radius: 4px; padding: 0.8rem 1.2rem;
-      font: 700 0.92rem/1 "Noto Sans SC", sans-serif;
-      border: 1px solid transparent; cursor: pointer;
-      transition: transform 0.18s ease, background 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 0.85rem 1.35rem;
+      font: 600 0.95rem/1 "Sora", sans-serif;
+      cursor: pointer;
+      transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
     }
-    .btn:hover { transform: translateY(-2px); text-decoration: none; }
-    .btn-main {
-      background: linear-gradient(135deg, #ff8c42, #f5c542);
-      color: #1a1008;
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--jade), #2dd4bf);
+      color: #06201a;
     }
+    .btn-primary:hover { transform: translateY(-2px); text-decoration: none; }
+
     .btn-ghost {
       background: transparent;
       border-color: var(--line);
       color: var(--fog);
     }
+    .btn-ghost:hover {
+      border-color: var(--mint);
+      text-decoration: none;
+      transform: translateY(-2px);
+    }
 
-    .stage {
-      margin-top: 2.5rem;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--panel);
-      overflow: hidden;
-      animation: rise 0.9s ease 0.28s both;
-      min-height: clamp(240px, 42vw, 360px);
+    .hero-stage {
+      margin-top: 3.25rem;
       position: relative;
-    }
-    .stage svg { width: 100%; height: 100%; display: block; min-height: inherit; }
-
-    section {
-      padding: 4.5rem 0;
-      border-top: 1px solid rgba(138, 154, 142, 0.12);
-    }
-    .kicker {
-      font-family: "Orbitron", sans-serif;
-      font-size: 0.72rem;
-      letter-spacing: 0.18em;
-      color: var(--orange);
-      margin-bottom: 0.7rem;
-      text-transform: uppercase;
-    }
-    h2 {
-      font-size: clamp(1.7rem, 4vw, 2.4rem);
-      line-height: 1.2;
-      margin-bottom: 0.75rem;
-      max-width: 16ch;
-      color: #fff8f0;
-    }
-    .section-lead {
-      color: var(--muted);
-      max-width: 40rem;
-      margin-bottom: 1.75rem;
+      min-height: clamp(220px, 36vw, 340px);
+      animation: rise 1000ms ease 300ms both;
     }
 
-    .demo-card {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--panel);
+    .river {
+      position: absolute;
+      inset: 0;
       overflow: hidden;
-    }
-    .demo-top {
-      display: flex; flex-wrap: wrap; gap: 0.75rem;
-      justify-content: space-between; align-items: center;
-      padding: 0.9rem 1.1rem;
-      border-bottom: 1px solid var(--line);
-      background: rgba(0, 0, 0, 0.25);
-    }
-    .demo-top h3 { font-size: 1rem; color: #fff; }
-    .demo-body {
-      position: relative;
-      min-height: 280px;
+      border-radius: 28px;
+      border: 1px solid var(--line);
       background:
-        linear-gradient(180deg, rgba(10, 18, 14, 0.3), rgba(8, 12, 10, 0.8)),
-        repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(125,255,165,0.04) 39px, rgba(125,255,165,0.04) 40px),
-        repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(125,255,165,0.04) 39px, rgba(125,255,165,0.04) 40px);
+        linear-gradient(180deg, rgba(10, 24, 20, 0.2), rgba(8, 16, 20, 0.55)),
+        radial-gradient(circle at 20% 50%, rgba(52, 211, 153, 0.12), transparent 40%),
+        radial-gradient(circle at 80% 50%, rgba(251, 191, 36, 0.1), transparent 42%);
     }
-    .demo-body svg { width: 100%; height: 280px; display: block; }
-    .hint {
-      padding: 1rem 1.1rem 1.2rem;
+
+    .river svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .path-flow {
+      fill: none;
+      stroke: url(#flowGrad);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-dasharray: 10 14;
+      animation: dash 2.4s linear infinite;
+    }
+
+    .path-soft {
+      fill: none;
+      stroke: rgba(94, 234, 212, 0.18);
+      stroke-width: 18;
+      stroke-linecap: round;
+    }
+
+    .token-dot {
+      fill: var(--mint);
+      filter: drop-shadow(0 0 8px var(--glow));
+    }
+
+    .stage-label {
+      position: absolute;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: var(--muted);
-      font-size: 0.95rem;
-      border-top: 1px solid var(--line);
+      white-space: nowrap;
     }
-    .hint strong { color: var(--amber); font-weight: 700; }
+    .stage-label strong {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 1rem;
+      letter-spacing: 0;
+      text-transform: none;
+      color: #effff8;
+      font-weight: 600;
+    }
+    .l-user { left: 4%; top: 18%; }
+    .l-tok { left: 28%; top: 8%; }
+    .l-model { left: 52%; top: 18%; }
+    .l-out { right: 5%; top: 18%; text-align: right; }
 
-    .grid-2 {
-      display: grid; gap: 1.1rem;
-    }
-    @media (min-width: 820px) {
-      .grid-2 { grid-template-columns: 1fr 1fr; }
+    /* —— Sections —— */
+    section {
+      padding: 5.5rem 0;
+      border-top: 1px solid rgba(143, 179, 168, 0.12);
     }
 
-    .steps {
-      display: grid; gap: 0.85rem;
-      margin-top: 1.25rem;
+    .kicker {
+      color: var(--jade);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 0.85rem;
     }
-    .step {
+
+    h2 {
+      font-family: "Instrument Serif", serif;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      line-height: 1.1;
+      color: #f4fff9;
+      margin-bottom: 1rem;
+      max-width: 18ch;
+    }
+
+    .section-lead {
+      max-width: 40rem;
+      color: var(--muted);
+      margin-bottom: 2.25rem;
+      font-size: 1.05rem;
+    }
+
+    .flow-board {
       display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 0.85rem;
-      padding: 0.95rem 1rem;
-      border-left: 3px solid var(--orange);
-      background: linear-gradient(90deg, rgba(255,140,66,0.08), transparent 70%);
+      gap: 1rem;
     }
-    .step b {
-      font-family: "Orbitron", sans-serif;
-      color: var(--orange);
-      font-size: 0.95rem;
-      padding-top: 0.15rem;
+
+    @media (min-width: 860px) {
+      .flow-board {
+        grid-template-columns: repeat(5, 1fr);
+        align-items: stretch;
+      }
     }
-    .step h3 { font-size: 1rem; margin-bottom: 0.25rem; color: #fff; }
+
+    .step {
+      position: relative;
+      padding: 1.25rem 1.15rem 1.35rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      transition: border-color 200ms ease, transform 200ms ease;
+    }
+    .step:hover {
+      border-color: rgba(94, 234, 212, 0.45);
+      transform: translateY(-3px);
+    }
+    .step-num {
+      font-family: "Instrument Serif", serif;
+      font-size: 1.7rem;
+      color: var(--mint);
+      margin-bottom: 0.55rem;
+    }
+    .step h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.45rem;
+      color: #f1fff8;
+    }
     .step p { color: var(--muted); font-size: 0.92rem; }
 
-    .pill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-    .pill {
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 0.35rem 0.8rem;
-      font-size: 0.82rem;
-      color: var(--muted);
-      background: rgba(0,0,0,0.25);
-      cursor: pointer;
-      transition: border-color 0.15s, color 0.15s;
+    .arrow {
+      display: none;
+      align-self: center;
+      justify-self: center;
+      color: var(--mint);
+      opacity: 0.65;
+      font-size: 1.4rem;
     }
-    .pill.active {
-      border-color: var(--orange);
-      color: var(--amber);
+    @media (min-width: 860px) {
+      .flow-board { grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1fr; }
+      .arrow { display: block; }
     }
 
-    .crosshair-lab {
-      position: relative;
-      height: 300px;
+    .split {
       display: grid;
-      place-items: center;
+      gap: 1.25rem;
     }
-    .scope-ring {
-      width: 180px; height: 180px;
-      border: 2px solid rgba(125, 255, 165, 0.55);
-      border-radius: 50%;
-      position: relative;
-      box-shadow: 0 0 0 60px rgba(0,0,0,0.55), inset 0 0 30px rgba(125,255,165,0.08);
-      animation: breathe 2.8s ease-in-out infinite;
+    @media (min-width: 760px) {
+      .split { grid-template-columns: 1fr 1fr; }
     }
-    .scope-ring::before, .scope-ring::after {
-      content: ""; position: absolute; background: rgba(125,255,165,0.7);
-    }
-    .scope-ring::before { width: 2px; height: 100%; left: 50%; transform: translateX(-50%); }
-    .scope-ring::after { height: 2px; width: 100%; top: 50%; transform: translateY(-50%); }
-    .dot {
-      position: absolute; width: 6px; height: 6px; border-radius: 50%;
-      background: var(--danger); left: 50%; top: 50%;
-      transform: translate(-50%, -50%);
-      box-shadow: 0 0 10px var(--danger);
-    }
-    .target {
-      position: absolute;
-      width: 28px; height: 48px;
-      border-radius: 8px 8px 4px 4px;
-      background: linear-gradient(180deg, #c45, #833);
-      right: 18%; top: 28%;
-      animation: bob 2.2s ease-in-out infinite;
-    }
-    .shot-flash {
-      position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(circle at center, rgba(255,200,80,0.35), transparent 45%);
-      opacity: 0;
-    }
-    .shot-flash.fire { animation: flash 0.35s ease; }
 
-    .timeline {
-      display: flex; flex-wrap: wrap; gap: 0.5rem;
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid var(--line);
+    .meter {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      background: var(--panel);
+    }
+    .meter h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+    }
+    .meter p { color: var(--muted); margin-bottom: 1.1rem; font-size: 0.95rem; }
+
+    .bar-track {
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(215, 235, 227, 0.08);
+      overflow: hidden;
+      margin-bottom: 0.55rem;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      transition: width 1.1s cubic-bezier(.2,.8,.2,1);
+    }
+    .bar-in { background: linear-gradient(90deg, #2dd4bf, #5eead4); }
+    .bar-out { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .bar-think { background: linear-gradient(90deg, #fb7185, #fda4af); }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
       font-size: 0.82rem;
       color: var(--muted);
     }
-    .timeline .on { color: var(--mint); }
+    .price { color: var(--amber); font-weight: 600; }
+
+    .demo {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      overflow: hidden;
+      background: rgba(8, 18, 16, 0.85);
+    }
+    .demo-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid var(--line);
+      background: rgba(14, 28, 24, 0.8);
+    }
+    .demo-top label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .demo-top textarea {
+      width: 100%;
+      min-height: 88px;
+      margin-top: 0.55rem;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #071210;
+      color: var(--fog);
+      padding: 0.85rem 1rem;
+      font: 0.95rem/1.5 "Sora", sans-serif;
+    }
+    .demo-top textarea:focus {
+      outline: 2px solid rgba(94, 234, 212, 0.35);
+      outline-offset: 1px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 1.15rem 1.2rem 1.4rem;
+      min-height: 120px;
+      align-content: flex-start;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.28rem 0.55rem;
+      border-radius: 8px;
+      border: 1px solid rgba(94, 234, 212, 0.28);
+      background: rgba(52, 211, 153, 0.1);
+      color: #d9fff3;
+      font-size: 0.82rem;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      opacity: 0;
+      transform: translateY(6px);
+      animation: chipIn 420ms ease forwards;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      padding: 0 1.2rem 1.25rem;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.85rem;
+      text-align: center;
+    }
+    .stat b {
+      display: block;
+      font-size: 1.35rem;
+      color: var(--mint);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .context {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 1.4rem;
+      background: var(--panel);
+    }
+    .window-bar {
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(215, 235, 227, 0.08);
+      overflow: hidden;
+      display: flex;
+      margin: 1rem 0 0.75rem;
+    }
+    .seg { height: 100%; transition: flex-grow 700ms ease; }
+    .seg-sys { background: #64748b; }
+    .seg-hist { background: #2dd4bf; }
+    .seg-user { background: #34d399; }
+    .seg-out { background: #fbbf24; }
+    .seg-free { background: transparent; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .legend i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      margin-right: 0.4rem;
+    }
+
+    .tips {
+      display: grid;
+      gap: 1rem;
+    }
+    @media (min-width: 760px) {
+      .tips { grid-template-columns: repeat(3, 1fr); }
+    }
+    .tip {
+      padding: 1.3rem;
+      border-left: 3px solid var(--jade);
+      background: linear-gradient(90deg, rgba(52, 211, 153, 0.08), transparent 70%);
+    }
+    .tip h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.4rem;
+      color: #f1fff8;
+    }
+    .tip p { color: var(--muted); font-size: 0.92rem; }
 
     footer {
       padding: 2.5rem 0 3.5rem;
-      border-top: 1px solid rgba(138,154,142,0.12);
+      border-top: 1px solid rgba(143, 179, 168, 0.12);
       color: var(--muted);
       font-size: 0.9rem;
     }
-    footer .logo {
-      font-family: "Orbitron", sans-serif;
-      color: #fff;
-      margin-bottom: 0.35rem;
+    footer .brand-mini {
+      font-family: "Instrument Serif", serif;
+      font-size: 1.5rem;
+      color: #f4fff9;
+      margin-bottom: 0.4rem;
     }
 
     @keyframes rise {
-      from { opacity: 0; transform: translateY(16px); }
+      from { opacity: 0; transform: translateY(18px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes breathe {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.03); }
-    }
-    @keyframes bob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(8px); }
-    }
-    @keyframes flash {
-      0% { opacity: 0.8; }
-      100% { opacity: 0; }
-    }
     @keyframes dash {
-      to { stroke-dashoffset: -40; }
+      to { stroke-dashoffset: -48; }
     }
-    @keyframes peek {
-      0%, 100% { transform: translateX(0); }
-      40%, 60% { transform: translateX(42px); }
+    @keyframes chipIn {
+      to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes stopMark {
-      0%, 35% { opacity: 0; }
-      40%, 70% { opacity: 1; }
-      100% { opacity: 0; }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .float { animation: floaty 4.5s ease-in-out infinite; }
+
+    @media (max-width: 700px) {
+      .stage-label { font-size: 0.68rem; }
+      .stage-label strong { font-size: 0.85rem; }
+      .l-tok { top: auto; bottom: 10%; }
+      .stats { grid-template-columns: 1fr; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
 </head>
 <body>
   <div class="bg" aria-hidden="true"></div>
-  <div class="scan" aria-hidden="true"></div>
+  <div class="grid" aria-hidden="true"></div>
 
   <header class="hero">
     <div class="wrap">
-      <h1 class="brand">CF SNIPER<span>穿越火线 · 狙击怎么玩</span></h1>
-      <p class="lead">
-        狙击不是「开镜乱扫」。用动画把站位、开镜、急停、peek 和常见错误拆开看，
-        帮你建立端游《穿越火线》里狙击的基本手感与思路。
+      <h1 class="brand">TokenFlow<span>令牌之流</span></h1>
+      <p class="hero-lead">
+        用户使用 AI 时，真正在管道里流动的不是「字」，而是 Token。
+        这一页用一条可见的流向，讲清它们如何产生、被计算、再变成回复与账单。
       </p>
       <div class="cta-row">
-        <a class="btn btn-main" href="#core">看核心动画</a>
-        <a class="btn btn-ghost" href="#mistakes">常见翻车点</a>
+        <a class="btn btn-primary" href="#flow">看完整流向</a>
+        <a class="btn btn-ghost" href="#demo">试一下分词</a>
       </div>
 
-      <div class="stage" aria-hidden="true">
-        <svg viewBox="0 0 1000 340" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="trail" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#ff8c42" stop-opacity="0" />
-              <stop offset="50%" stop-color="#f5c542" />
-              <stop offset="100%" stop-color="#7dffa5" stop-opacity="0.2" />
-            </linearGradient>
-          </defs>
-          <!-- map blocks -->
-          <rect x="40" y="180" width="120" height="90" fill="#1a2420" stroke="#2d3d34" />
-          <rect x="220" y="140" width="90" height="130" fill="#16201c" stroke="#2d3d34" />
-          <rect x="700" y="120" width="110" height="150" fill="#1a2420" stroke="#2d3d34" />
-          <rect x="860" y="170" width="100" height="100" fill="#16201c" stroke="#2d3d34" />
-          <line x1="0" y1="270" x2="1000" y2="270" stroke="#2a3830" stroke-width="2" />
-
-          <!-- sniper -->
-          <g>
-            <circle cx="160" cy="240" r="14" fill="#7dffa5" />
-            <text x="160" y="300" text-anchor="middle" fill="#8a9a8e" font-size="14">你（狙击手）</text>
-          </g>
-          <!-- enemy -->
-          <g>
-            <rect x="820" y="210" width="22" height="40" rx="4" fill="#ff5a5a">
-              <animate attributeName="x" values="820;808;820" dur="3s" repeatCount="indefinite" />
-            </rect>
-            <text x="831" y="300" text-anchor="middle" fill="#8a9a8e" font-size="14">敌人</text>
-          </g>
-          <!-- aim line -->
-          <path d="M174 236 C 360 200, 520 210, 820 228" fill="none" stroke="url(#trail)" stroke-width="3" stroke-dasharray="8 10">
-            <animate attributeName="stroke-dashoffset" values="0;-36" dur="1.2s" repeatCount="indefinite" />
-          </path>
-          <!-- crosshair pulse -->
-          <circle cx="831" cy="228" r="18" fill="none" stroke="#7dffa5" stroke-width="2" opacity="0.8">
-            <animate attributeName="r" values="14;22;14" dur="1.6s" repeatCount="indefinite" />
-            <animate attributeName="opacity" values="0.9;0.3;0.9" dur="1.6s" repeatCount="indefinite" />
-          </circle>
-        </svg>
+      <div class="hero-stage" aria-hidden="true">
+        <div class="river float">
+          <svg viewBox="0 0 1000 280" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#34d399" />
+                <stop offset="55%" stop-color="#5eead4" />
+                <stop offset="100%" stop-color="#fbbf24" />
+              </linearGradient>
+            </defs>
+            <path class="path-soft" d="M40 150 C 180 80, 280 220, 420 140 S 640 60, 760 150 S 900 220, 960 130" />
+            <path class="path-flow" d="M40 150 C 180 80, 280 220, 420 140 S 640 60, 760 150 S 900 220, 960 130" />
+            <circle class="token-dot" r="7">
+              <animateMotion dur="5.5s" repeatCount="indefinite" path="M40 150 C 180 80, 280 220, 420 140 S 640 60, 760 150 S 900 220, 960 130" />
+            </circle>
+            <circle class="token-dot" r="5" opacity="0.7">
+              <animateMotion dur="5.5s" begin="1.2s" repeatCount="indefinite" path="M40 150 C 180 80, 280 220, 420 140 S 640 60, 760 150 S 900 220, 960 130" />
+            </circle>
+            <circle class="token-dot" r="4" opacity="0.5">
+              <animateMotion dur="5.5s" begin="2.4s" repeatCount="indefinite" path="M40 150 C 180 80, 280 220, 420 140 S 640 60, 760 150 S 900 220, 960 130" />
+            </circle>
+          </svg>
+          <div class="stage-label l-user">01<strong>你的输入</strong></div>
+          <div class="stage-label l-tok">02<strong>Tokenizer</strong></div>
+          <div class="stage-label l-model">03<strong>模型推理</strong></div>
+          <div class="stage-label l-out">04<strong>输出 / 计费</strong></div>
+        </div>
       </div>
     </div>
   </header>
 
-  <section id="core">
+  <section id="flow">
     <div class="wrap">
-      <p class="kicker">01 · Core Loop</p>
-      <h2>狙击的一条基本循环</h2>
-      <p class="section-lead">先记住节奏：占点 → 预瞄 → 急停 → 开枪 → 立刻换位。动画会循环演示「露头就打」时最稳的一拍。</p>
+      <p class="kicker">Flow</p>
+      <h2>一次对话里，Token 怎么走</h2>
+      <p class="section-lead">
+        大模型并不直接读汉字或英文单词。文本会先被切成 Token（常见是词片段），再映射成数字 ID，进入模型计算；生成时再反过来解码成可读文字。
+      </p>
 
-      <div class="demo-card">
+      <div class="flow-board" role="list">
+        <article class="step" role="listitem">
+          <div class="step-num">01</div>
+          <h3>你发出请求</h3>
+          <p>系统提示词、历史消息、当前问题、工具定义、附件……都会打包进这一轮请求。</p>
+        </article>
+        <div class="arrow" aria-hidden="true">→</div>
+        <article class="step" role="listitem">
+          <div class="step-num">02</div>
+          <h3>Tokenizer 切分</h3>
+          <p>文本被拆成 Token，并转成整数序列。不同厂商的分词器不同，同样一句话的 Token 数可能不一样。</p>
+        </article>
+        <div class="arrow" aria-hidden="true">→</div>
+        <article class="step" role="listitem">
+          <div class="step-num">03</div>
+          <h3>模型读入</h3>
+          <p>这些 Input Token 占用上下文窗口，参与注意力计算。越长通常越慢、越贵。</p>
+        </article>
+        <div class="arrow" aria-hidden="true">→</div>
+        <article class="step" role="listitem">
+          <div class="step-num">04</div>
+          <h3>逐个生成</h3>
+          <p>模型自回归地一个 Token 接一个 Token 写出回复；推理模型还可能产生计费的「思考 Token」。</p>
+        </article>
+        <div class="arrow" aria-hidden="true">→</div>
+        <article class="step" role="listitem">
+          <div class="step-num">05</div>
+          <h3>解码与账单</h3>
+          <p>Output Token 解码成文字返回给你。API 通常按「输入 + 输出」（有时还有缓存/思考）分别计价。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="billing">
+    <div class="wrap">
+      <p class="kicker">Billing</p>
+      <h2>输入贵，还是输出贵？</h2>
+      <p class="section-lead">
+        大多数 API 对 Output 的单价高于 Input：生成比「读一遍」更吃算力。多轮对话里，历史会反复作为 Input 再送回去——这就是上下文膨胀。
+      </p>
+
+      <div class="split" id="meters">
+        <div class="meter">
+          <h3>Input Tokens</h3>
+          <p>系统指令、对话历史、用户本轮输入、工具 schema、检索到的文档片段等。</p>
+          <div class="bar-track"><div class="bar-fill bar-in" data-width="68%"></div></div>
+          <div class="meta-row"><span>相对用量示例</span><span class="price">单价通常更低</span></div>
+        </div>
+        <div class="meter">
+          <h3>Output Tokens</h3>
+          <p>模型生成的可见回复；部分产品还会把内部推理 Token 按输出侧计费。</p>
+          <div class="bar-track"><div class="bar-fill bar-out" data-width="42%"></div></div>
+          <div class="meta-row"><span>相对用量示例</span><span class="price">单价通常更高</span></div>
+        </div>
+      </div>
+
+      <div class="meter" style="margin-top:1.25rem">
+        <h3>可选：Thinking / Reasoning Tokens</h3>
+        <p>部分推理模型会在「开口说话」前先内部推理。这些 Token 可能不展示在聊天里，但仍会计入用量与费用。</p>
+        <div class="bar-track"><div class="bar-fill bar-think" data-width="28%"></div></div>
+        <div class="meta-row"><span>隐藏但计费</span><span class="price">常归入输出侧</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="wrap">
+      <p class="kicker">Try</p>
+      <h2>把一句话拆成 Token</h2>
+      <p class="section-lead">
+        下面是一个简化的示意分词器（按英文词、数字、中文单字与标点粗切），用来建立直觉。真实产品请用厂商官方 tokenizer / count API。
+      </p>
+
+      <div class="demo">
         <div class="demo-top">
-          <h3>动画：急停开枪</h3>
-          <button class="btn btn-ghost" type="button" id="replayStop">重播</button>
+          <div style="flex:1; min-width: min(100%, 280px)">
+            <label for="prompt">输入一段文字，看它如何被切分</label>
+            <textarea id="prompt">你好，请用三句话解释什么是 Token，以及它如何影响 AI 账单。</textarea>
+          </div>
+          <button class="btn btn-primary" id="tokenizeBtn" type="button">重新分词</button>
         </div>
-        <div class="timeline" id="stopTimeline">
-          <span data-t="0">移动</span>
-          <span>→</span>
-          <span data-t="1">停稳</span>
-          <span>→</span>
-          <span data-t="2">开枪</span>
-          <span>→</span>
-          <span data-t="3">收镜/撤</span>
-        </div>
-        <div class="demo-body" id="stopDemo">
-          <svg viewBox="0 0 800 280" id="stopSvg">
-            <rect x="0" y="200" width="800" height="80" fill="#121816" />
-            <text x="40" y="40" fill="#8a9a8e" font-size="14">移动时准星发散 · 停稳后再打</text>
-            <g id="runner">
-              <circle cx="80" cy="180" r="16" fill="#7dffa5" />
-              <line id="spread" x1="80" y1="180" x2="80" y2="120" stroke="#ff8c42" stroke-width="2" opacity="0.7" />
-            </g>
-            <rect id="foe" x="620" y="150" width="24" height="44" rx="4" fill="#ff5a5a" />
-            <text id="stopTag" x="180" y="120" fill="#f5c542" font-size="18" font-family="Orbitron, sans-serif" opacity="0">STOP</text>
-            <circle id="muzzle" cx="96" cy="180" r="0" fill="#f5c542" opacity="0" />
-          </svg>
-        </div>
-        <p class="hint"><strong>要点：</strong>狙击开镜后边跑边打极容易空枪。先松开移动键，等人物「站稳」再开枪；打完不要发呆，立刻收镜或换角度。</p>
-      </div>
-
-      <div class="steps">
-        <article class="step">
-          <b>01</b>
-          <div>
-            <h3>占点，不要裸站大道</h3>
-            <p>优先半掩体、高点、转角内侧。让敌人只能露出一小截，你却能看到他必经之路。</p>
-          </div>
-        </article>
-        <article class="step">
-          <b>02</b>
-          <div>
-            <h3>预瞄常见点位</h3>
-            <p>开镜前准星先对着「对方可能出现的高度」（头/胸）。等他露头时，你只需要微调，而不是从地面抬枪。</p>
-          </div>
-        </article>
-        <article class="step">
-          <b>03</b>
-          <div>
-            <h3>一枪一挪</h3>
-            <p>狙完一个点就换位。死守同一条线，很快会被闪光、烟雾或绕后点名。</p>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section id="peek">
-    <div class="wrap">
-      <p class="kicker">02 · Peek</p>
-      <h2>怎么探头（Peek）</h2>
-      <p class="section-lead">莽着冲出转角 = 把自己送给对面。正确探头是「只露准星需要的那一点」，打完立刻缩回。</p>
-
-      <div class="grid-2">
-        <div class="demo-card">
-          <div class="demo-top"><h3>错误：整个人冲出去</h3></div>
-          <div class="demo-body">
-            <svg viewBox="0 0 400 280">
-              <rect x="0" y="0" width="160" height="280" fill="#1a2420" />
-              <rect x="160" y="0" width="8" height="280" fill="#2d3d34" />
-              <circle cx="120" cy="160" r="16" fill="#ff5a5a">
-                <animateTransform attributeName="transform" type="translate" values="0 0; 140 0; 140 0; 0 0" keyTimes="0;0.35;0.7;1" dur="2.8s" repeatCount="indefinite" />
-              </circle>
-              <text x="250" y="50" fill="#ff5a5a" font-size="14">身体全暴露</text>
-              <circle cx="300" cy="160" r="14" fill="#7dffa5" opacity="0.9" />
-            </svg>
-          </div>
-          <p class="hint">整个人冲进开阔地，对面反应时间充足，你还没开镜稳就被秒。</p>
-        </div>
-        <div class="demo-card">
-          <div class="demo-top"><h3>正确：小 peek + 立刻回撤</h3></div>
-          <div class="demo-body">
-            <svg viewBox="0 0 400 280">
-              <rect x="0" y="0" width="160" height="280" fill="#1a2420" />
-              <rect x="160" y="0" width="8" height="280" fill="#2d3d34" />
-              <circle cx="130" cy="160" r="16" fill="#7dffa5" style="animation: peek 2.6s ease-in-out infinite;" />
-              <text x="220" y="50" fill="#7dffa5" font-size="14">只露一点 · 打完缩回</text>
-              <rect x="300" y="140" width="20" height="40" rx="3" fill="#ff5a5a" />
-              <line x1="150" y1="160" x2="300" y2="155" stroke="#f5c542" stroke-width="2" stroke-dasharray="4 6">
-                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.35;0.55;1" dur="2.6s" repeatCount="indefinite" />
-              </line>
-            </svg>
-          </div>
-          <p class="hint">用墙挡半身，侧身探出开火窗口；没打到也先缩，再换左右或换高度。</p>
+        <div class="chips" id="chips" aria-live="polite"></div>
+        <div class="stats">
+          <div class="stat"><b id="tokCount">0</b><span>示意 Token 数</span></div>
+          <div class="stat"><b id="charCount">0</b><span>字符数</span></div>
+          <div class="stat"><b id="ratio">—</b><span>字 / Token</span></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="scope">
+  <section id="context">
     <div class="wrap">
-      <p class="kicker">03 · Scope</p>
-      <h2>开镜与准星控制</h2>
-      <p class="section-lead">开镜是放大信息，也会缩小视野。切换下面三种状态，感受「何时该开、何时该关」。</p>
+      <p class="kicker">Context</p>
+      <h2>上下文窗口：整条河的容量</h2>
+      <p class="section-lead">
+        上下文窗口是单次请求里 Input + Output 能占用的上限。窗口越大不等于越该塞满——塞得越多，越慢、越贵，也更容易「淹没」关键信息。
+      </p>
 
-      <div class="pill-row" id="scopePills" role="tablist">
-        <button class="pill active" type="button" data-mode="hip">腰射巡视</button>
-        <button class="pill" type="button" data-mode="ads">开镜锁定</button>
-        <button class="pill" type="button" data-mode="shot">开枪瞬间</button>
-      </div>
-
-      <div class="demo-card">
-        <div class="crosshair-lab" id="scopeLab">
-          <div class="target" id="scopeTarget"></div>
-          <div class="scope-ring" id="scopeRing">
-            <div class="dot"></div>
-          </div>
-          <div class="shot-flash" id="shotFlash"></div>
+      <div class="context">
+        <div style="display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap">
+          <strong>示意：128K 上下文里的占用</strong>
+          <button class="btn btn-ghost" id="growBtn" type="button">模拟多轮变长</button>
         </div>
-        <p class="hint" id="scopeHint"><strong>腰射巡视：</strong>移动找人时不要长时间开镜。开镜移动慢、视野窄，容易被近身贴脸。</p>
+        <div class="window-bar" id="windowBar" aria-hidden="true">
+          <div class="seg seg-sys" style="flex:8"></div>
+          <div class="seg seg-hist" style="flex:18"></div>
+          <div class="seg seg-user" style="flex:10"></div>
+          <div class="seg seg-out" style="flex:12"></div>
+          <div class="seg seg-free" style="flex:52"></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:#64748b"></i>系统提示</span>
+          <span><i style="background:#2dd4bf"></i>历史对话</span>
+          <span><i style="background:#34d399"></i>本轮输入</span>
+          <span><i style="background:#fbbf24"></i>预留输出</span>
+          <span><i style="background:rgba(215,235,227,0.2)"></i>剩余空间</span>
+        </div>
+        <p id="contextNote" style="margin-top:1rem; color:var(--muted); font-size:0.92rem">
+          当前示意：历史较短，窗口还很宽裕。
+        </p>
       </div>
     </div>
   </section>
 
-  <section id="weapons">
+  <section id="tips">
     <div class="wrap">
-      <p class="kicker">04 · Weapons</p>
-      <h2>狙击怎么选、怎么打</h2>
-      <p class="section-lead">不同狙手感不同，但底层一样：站稳、打躯干以上、别贪枪。</p>
-      <div class="grid-2">
-        <article class="step" style="border-left-color:#f5c542">
-          <b>BOLT</b>
-          <div>
-            <h3>栓动狙（如 AWP 类）</h3>
-            <p>伤害高、容错低。更适合卡线、一枪换人。打完要接受「拉栓真空期」，立刻掩体后切枪或后撤。</p>
-          </div>
+      <p class="kicker">Practice</p>
+      <h2>让 Token 流向更省</h2>
+      <p class="section-lead">理解流向之后，成本与延迟往往可以用同样几招压下来。</p>
+      <div class="tips">
+        <article class="tip">
+          <h3>裁剪历史</h3>
+          <p>多轮对话不要无脑整段回传。保留最近几轮，或把旧对话摘要后再送入。</p>
         </article>
-        <article class="step" style="border-left-color:#7dffa5">
-          <b>SEMI</b>
-          <div>
-            <h3>半自动狙</h3>
-            <p>连发更快，适合跟枪和补枪。仍建议点射，不要开镜狂扫——后坐与准星回正会让你越打越飘。</p>
-          </div>
+        <article class="tip">
+          <h3>稳定前缀可缓存</h3>
+          <p>长系统提示、固定工具定义若支持 Prompt Caching，重复请求的 Input 成本可大幅下降。</p>
         </article>
-      </div>
-      <div class="steps" style="margin-top:1rem">
-        <article class="step">
-          <b>TIP</b>
-          <div>
-            <h3>听脚步，再开镜</h3>
-            <p>先根据脚步判断远近与方向，准星预摆好，再开镜。盲目开镜扫视野，反应会慢半拍。</p>
-          </div>
+        <article class="tip">
+          <h3>按需检索</h3>
+          <p>与其把整份文档塞进窗口，不如用 RAG 只取相关片段——少 Token，也更聚焦。</p>
         </article>
-        <article class="step">
-          <b>TIP</b>
-          <div>
-            <h3>被近身立刻切副武器</h3>
-            <p>贴脸还硬开镜，基本必输。练「收镜 / 切手枪」热键肌肉记忆，比硬刚更赚。</p>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section id="mistakes">
-    <div class="wrap">
-      <p class="kicker">05 · Mistakes</p>
-      <h2>新手最常翻车的 5 件事</h2>
-      <div class="steps">
-        <article class="step"><b>01</b><div><h3>开着镜满地图跑</h3><p>又慢又聋视野又窄。移动用腰射，确认交战再开镜。</p></div></article>
-        <article class="step"><b>02</b><div><h3>同一角度反复探</h3><p>对方已经预瞄你的爆头线。换边、换高度、或假装离开再回防。</p></div></article>
-        <article class="step"><b>03</b><div><h3>空枪后发呆拉栓</h3><p>空枪瞬间是最危险的。先进掩体，再处理拉栓/补弹。</p></div></article>
-        <article class="step"><b>04</b><div><h3>总想爆头才开枪</h3><p>先打中上半身保证伤害与命中，再追求爆头。活着才能有下一枪。</p></div></article>
-        <article class="step"><b>05</b><div><h3>忽略闪光与烟雾</h3><p>被闪别硬刚；烟墙后不要盲目扫。换位、听声、等烟散或配合队友。</p></div></article>
-      </div>
-    </div>
-  </section>
-
-  <section id="drill">
-    <div class="wrap">
-      <p class="kicker">06 · Drill</p>
-      <h2>今天就能练的 3 组动作</h2>
-      <p class="section-lead">人机或训练房里慢练，先求稳，再求快。</p>
-      <div class="demo-card">
-        <div class="demo-top">
-          <h3>训练清单</h3>
-          <button class="btn btn-main" type="button" id="drillBtn">开始 60 秒节奏提示</button>
-        </div>
-        <div class="hint" id="drillText">
-          点击按钮后，按提示循环：<strong>停稳 → 开镜 → 开枪 → 收镜换位</strong>。
-        </div>
-        <div class="demo-body" style="min-height:120px;display:grid;place-items:center;">
-          <div id="drillPulse" style="font-family:Orbitron,sans-serif;font-size:clamp(1.4rem,4vw,2.2rem);color:#f5c542;letter-spacing:0.08em;">READY</div>
-        </div>
       </div>
     </div>
   </section>
 
   <footer>
     <div class="wrap">
-      <div class="logo">CF SNIPER LAB</div>
-      <p>动画示意教学页 · 用于理解穿越火线狙击基础思路，非官方攻略，具体手感以游戏内武器为准。</p>
+      <div class="brand-mini">TokenFlow</div>
+      <p>讲解页 · 帮助理解用户使用 AI 时 Token 的流向、计量与成本。</p>
+      <p style="margin-top:0.35rem">示意分词仅供直觉，不代表任一厂商真实 tokenizer。</p>
     </div>
   </footer>
 
   <script>
-    // —— 急停开枪动画 ——
-    const runner = document.getElementById("runner");
-    const stopTag = document.getElementById("stopTag");
-    const muzzle = document.getElementById("muzzle");
-    const spread = document.getElementById("spread");
-    const timeline = document.getElementById("stopTimeline");
-    let stopTimer;
+    // —— 简化示意分词：英文词 / 数字 / 中文单字 / 空白与标点 ——
+    function roughTokenize(text) {
+      const tokens = [];
+      const re = /(\s+)|([A-Za-z]+(?:'[A-Za-z]+)?)|(\d+(?:\.\d+)?)|([\u4e00-\u9fff])|([^\sA-Za-z\d\u4e00-\u9fff])/g;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        const piece = m[0];
+        if (/^\s+$/.test(piece)) continue;
+        tokens.push(piece);
+      }
+      return tokens;
+    }
 
-    function setPhase(i) {
-      timeline.querySelectorAll("[data-t]").forEach((el) => {
-        el.classList.toggle("on", Number(el.dataset.t) === i);
+    function renderTokens() {
+      const text = document.getElementById("prompt").value;
+      const tokens = roughTokenize(text);
+      const chips = document.getElementById("chips");
+      chips.innerHTML = "";
+      tokens.forEach((t, i) => {
+        const el = document.createElement("span");
+        el.className = "chip";
+        el.textContent = t;
+        el.style.animationDelay = Math.min(i * 28, 900) + "ms";
+        chips.appendChild(el);
       });
+      const chars = [...text].length;
+      document.getElementById("tokCount").textContent = tokens.length;
+      document.getElementById("charCount").textContent = chars;
+      document.getElementById("ratio").textContent = tokens.length
+        ? (chars / tokens.length).toFixed(2)
+        : "—";
     }
 
-    function playStopAnim() {
-      cancelAnimationFrame(stopTimer);
-      const start = performance.now();
-      const dur = 3200;
-
-      function frame(now) {
-        const t = ((now - start) % dur) / dur;
-        let x = 80;
-        let phase = 0;
-
-        if (t < 0.35) {
-          phase = 0;
-          x = 80 + (t / 0.35) * 160;
-          spread.setAttribute("opacity", "0.85");
-          spread.setAttribute("y2", String(100 + Math.sin(t * 40) * 10));
-          stopTag.setAttribute("opacity", "0");
-          muzzle.setAttribute("opacity", "0");
-        } else if (t < 0.5) {
-          phase = 1;
-          x = 240;
-          spread.setAttribute("opacity", "0.2");
-          spread.setAttribute("y2", "150");
-          stopTag.setAttribute("opacity", "1");
-          stopTag.setAttribute("x", "250");
-          muzzle.setAttribute("opacity", "0");
-        } else if (t < 0.62) {
-          phase = 2;
-          x = 240;
-          stopTag.setAttribute("opacity", "0.4");
-          muzzle.setAttribute("cx", "256");
-          muzzle.setAttribute("r", String(8 + (t - 0.5) * 80));
-          muzzle.setAttribute("opacity", String(1 - (t - 0.5) / 0.12));
-          // bullet line flash via spread
-          spread.setAttribute("x2", "620");
-          spread.setAttribute("y2", "170");
-          spread.setAttribute("opacity", "0.9");
-        } else {
-          phase = 3;
-          x = 240 - ((t - 0.62) / 0.38) * 40;
-          spread.setAttribute("opacity", "0");
-          muzzle.setAttribute("opacity", "0");
-          stopTag.setAttribute("opacity", "0");
-        }
-
-        runner.setAttribute("transform", `translate(${x - 80}, 0)`);
-        setPhase(phase);
-        stopTimer = requestAnimationFrame(frame);
-      }
-      stopTimer = requestAnimationFrame(frame);
-    }
-
-    document.getElementById("replayStop").addEventListener("click", playStopAnim);
-    playStopAnim();
-
-    // —— 开镜模式 ——
-    const hints = {
-      hip: "<strong>腰射巡视：</strong>移动找人时不要长时间开镜。开镜移动慢、视野窄，容易被近身贴脸。",
-      ads: "<strong>开镜锁定：</strong>确认交战距离后再开镜。准星先放在对方可能露头的高度，少做大幅甩枪。",
-      shot: "<strong>开枪瞬间：</strong>停稳再打。打完立刻判断：收镜换位、切副武器，或缩回掩体拉栓。"
-    };
-    const ring = document.getElementById("scopeRing");
-    const flash = document.getElementById("shotFlash");
-    const scopeHint = document.getElementById("scopeHint");
-
-    document.getElementById("scopePills").addEventListener("click", (e) => {
-      const btn = e.target.closest(".pill");
-      if (!btn) return;
-      document.querySelectorAll("#scopePills .pill").forEach((p) => p.classList.remove("active"));
-      btn.classList.add("active");
-      const mode = btn.dataset.mode;
-      scopeHint.innerHTML = hints[mode];
-      ring.style.transform = mode === "hip" ? "scale(0.55)" : "scale(1)";
-      ring.style.opacity = mode === "hip" ? "0.45" : "1";
-      if (mode === "shot") {
-        flash.classList.remove("fire");
-        void flash.offsetWidth;
-        flash.classList.add("fire");
-      }
+    document.getElementById("tokenizeBtn").addEventListener("click", renderTokens);
+    document.getElementById("prompt").addEventListener("input", () => {
+      clearTimeout(window.__tokTimer);
+      window.__tokTimer = setTimeout(renderTokens, 180);
     });
+    renderTokens();
 
-    // —— 训练节奏 ——
-    const phases = ["STOP 停稳", "ADS 开镜", "FIRE 开枪", "RELOC 换位"];
-    let drillId = null;
-    document.getElementById("drillBtn").addEventListener("click", () => {
-      const el = document.getElementById("drillPulse");
-      const text = document.getElementById("drillText");
-      if (drillId) {
-        clearInterval(drillId);
-        drillId = null;
-        el.textContent = "READY";
-        text.innerHTML = "已停止。可再次点击开始。";
-        return;
-      }
-      let i = 0;
-      let left = 60;
-      text.innerHTML = "进行中：跟着屏幕口令做动作（约 60 秒）。再点一次可停止。";
-      el.textContent = phases[0];
-      drillId = setInterval(() => {
-        i = (i + 1) % phases.length;
-        left -= 1.5;
-        el.textContent = phases[i];
-        if (left <= 0) {
-          clearInterval(drillId);
-          drillId = null;
-          el.textContent = "DONE";
-          text.innerHTML = "一组结束。休息一下，再开下一局专注「停稳再打」。";
-        }
-      }, 1500);
+    // —— 计量条进入视口时展开 ——
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.querySelectorAll(".bar-fill").forEach((bar) => {
+          bar.style.width = bar.dataset.width;
+        });
+      });
+    }, { threshold: 0.35 });
+    const meters = document.getElementById("meters");
+    if (meters) io.observe(meters);
+    document.querySelectorAll("#billing .meter").forEach((m) => io.observe(m));
+
+    // —— 上下文窗口模拟 ——
+    let growLevel = 0;
+    const notes = [
+      "当前示意：历史较短，窗口还很宽裕。",
+      "多轮之后：历史段变长，剩余空间被挤占。",
+      "继续堆积：输出预留变紧，延迟与费用一起上升。",
+      "接近上限：需要摘要历史、截断或换更大窗口模型。"
+    ];
+    const layouts = [
+      [8, 18, 10, 12, 52],
+      [8, 34, 10, 12, 36],
+      [8, 48, 10, 14, 20],
+      [8, 58, 12, 16, 6]
+    ];
+
+    document.getElementById("growBtn").addEventListener("click", () => {
+      growLevel = (growLevel + 1) % layouts.length;
+      const [sys, hist, user, out, free] = layouts[growLevel];
+      const bar = document.getElementById("windowBar");
+      const segs = bar.children;
+      segs[0].style.flex = sys;
+      segs[1].style.flex = hist;
+      segs[2].style.flex = user;
+      segs[3].style.flex = out;
+      segs[4].style.flex = free;
+      document.getElementById("contextNote").textContent = notes[growLevel];
     });
   </script>
 </body>
